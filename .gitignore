@@ -1,2 +1,7 @@
 .vscode
 .idea
+
+# Grasmere: kept up to date by Grasmere (edit outside these lines)
+.review/
+.grasmere-*.tmp
+# End of Grasmere's lines
