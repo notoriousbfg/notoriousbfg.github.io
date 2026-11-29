@@ -4,10 +4,24 @@
     <link>https://notoriousbfg.com</link>
     <description>The personal blog of Tim White, Software Engineer from Somerset, UK.</description>
     <managingEditor> (Tim White)</managingEditor>
-    <pubDate>Mon, 19 Oct 2026 12:24:43 +0100</pubDate>
+    <pubDate>Sun, 29 Nov 2026 10:27:02 +0000</pubDate>
     <item>
-      <title>People were always shitty</title>
-      <link>http://notoriousbfg.com/people-were-always-shitty</link>
+      <title>I think general perception of AI is behind by about a year</title>
+      <link>http://notoriousbfg.com/ai-perception</link>
+      <description></description>
+      <author>Tim White</author>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>And then came the bots</title>
+      <link>http://notoriousbfg.com/and-then-came-the-bots</link>
+      <description></description>
+      <author>Tim White</author>
+      <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Code Reviewer for Hire</title>
+      <link>http://notoriousbfg.com/code-reviewer-for-hire</link>
       <description></description>
       <author>Tim White</author>
       <pubDate>Sat, 17 Oct 2026 00:00:00 +0000</pubDate>
