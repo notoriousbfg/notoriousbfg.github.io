@@ -142,5 +142,6 @@
 - [2026-09-28_ferns-birthday](2026-09-28_ferns-birthday/)
 - [2026-10-17_people-were-always-shitty](2026-10-17_people-were-always-shitty/)
 - [2026-10-20_and-then-came-the-bots](2026-10-20_and-then-came-the-bots/)
+- [2026-11-28_quality-and-ai](2026-11-28_quality-and-ai/)
 - [ideas](ideas.md)
 - [Summary](summary.md)
