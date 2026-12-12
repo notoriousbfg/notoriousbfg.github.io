@@ -15,5 +15,7 @@ Cameron Crowe's "The Uncool", which unlike my other mentions was published this 
 ![Frances McDormand in "Almost Famous"](./3.jpg)
 
 Two other notable mentions for this year were "Contrapposto" by Dave Eggers and "Room to Dream", by David Lynch and Kristine McKenna (a semi-autobiography).
+
 "Contrapposto" (published earlier this year) rescued me from my late Summer reading slump; it is so easy to read. It's a story about two friends who navigate the art world, various relationships and the desire to remain true to oneself, their creative purpose and values. I found moving in the way that stories that span entire lives often are. Later I read another of Eggers' novels "The Circle", but I didn't enjoy that one as much.
+
 I also found "Room to Dream" pleasantly readable. It follows the story of much of David Lynch's life, written as a combination of conventional biography and interviews with the director himself. Last year Jenny and I absolutely adored "The Straight Story", with the delightful score by Lynch's long-time collaborator Angelo Badalamenti; This year were mesmerised by the second season of "Twin Peaks" and haunted by "Blue Velvet". I recently bought the Criterion 4k of "Wild at Heart", which I'm looking forward to breaking out, though it's probably not Christmas-appropriate.
