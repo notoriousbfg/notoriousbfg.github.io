@@ -338,11 +338,11 @@ template {
 }
 
 :root {
-    --font-title: "Bricolage Grotesque", serif;
-    --font-body: "Fraunces", serif;
+    --font-title: "Literata", serif;
+    --font-body: "Goudy Bookletter 1911", serif;
     --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --font-weight-title: 300;
-    --font-weight-body: 300;
+    --font-weight-body: 400;
 
     --color-text: #999;
     --color-text-strong: #BDBDBD;
@@ -777,6 +777,11 @@ a:hover > .title {
 .posthaven-user-menu a {
     margin-left: 10px;
     color: var(--color-text-muted);
+}
+
+.post.is-current .posthaven-post-body,
+.home-intro .posthaven-post-body {
+    font-size: 18px;
 }
 
 .posthaven-post-body h1,
@@ -1251,6 +1256,56 @@ a:hover > .title {
     z-index: -1;
 }
 
+.star-field.is-off {
+    visibility: hidden;
+}
+
+.effects-toggle {
+    position: fixed;
+    right: 14px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.effects-toggle:hover,
+.effects-toggle[aria-pressed="true"] {
+    color: var(--color-text);
+}
+
+.effects-toggle-track {
+    position: relative;
+    width: 24px;
+    height: 14px;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+}
+
+.effects-toggle-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform 0.15s ease;
+}
+
+.effects-toggle[aria-pressed="true"] .effects-toggle-track::after {
+    transform: translateX(10px);
+}
+
 .star {
     position: absolute;
     border-radius: 50%;
@@ -1431,7 +1486,8 @@ a:hover > .title {
         line-height: 1.75rem;
     }
 
-    .star-field {
+    .star-field,
+    .effects-toggle {
         display: none;
     }
 

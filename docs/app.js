@@ -92,15 +92,20 @@
     var PLANET_DIGEST_DRAG = 6;
     // clicking again lets everything go, to fly back to where it belongs
     var RELEASE_S = 1.4;
-    // once the hole has eaten the whole sky it stays eaten from page to page,
-    // until a click lets it all go again
+    // the sky is hidden until asked for with the toggle in the corner of the
+    // page, and the choice is remembered from page to page. once the hole has
+    // eaten the whole sky that counts as hiding it too, until a click, or the
+    // toggle, lets it all go again
     var SHOW_STARS_KEY = "showStars";
+    var effectsToggle = document.getElementById("effects-toggle");
+    var effectsOn = false;
+    var effectsStarted = false;
 
     function readShowStars() {
         try {
-            return window.localStorage.getItem(SHOW_STARS_KEY) !== "false";
+            return window.localStorage.getItem(SHOW_STARS_KEY) === "true";
         } catch (e) {
-            return true;
+            return false;
         }
     }
 
@@ -110,7 +115,12 @@
         } catch (e) {}
     }
 
-    var devoured = !reduceMotion && !readShowStars();
+    var devoured = false;
+
+    // the toggle reads as on only while there is a sky to see
+    function syncToggle() {
+        if (effectsToggle) effectsToggle.setAttribute("aria-pressed", effectsOn && !devoured ? "true" : "false");
+    }
 
     // on load the sky slides down into place over our heads, as if the stars
     // curved around us. each row of stars arrives as an arc, lowest in the
@@ -1032,6 +1042,7 @@
         if (hole.pinned && !busy && !devoured) {
             devoured = true;
             storeShowStars(false);
+            syncToggle();
         }
 
         return busy;
@@ -1083,6 +1094,7 @@
 
         devoured = false;
         storeShowStars(true);
+        syncToggle();
     }
 
     function draw() {
@@ -1156,7 +1168,7 @@
     // the loop keeps running while the hole is settling or feeding, a satellite
     // is in flight, or something in view is turning
     function requestTick() {
-        if (frameRequested) return;
+        if (frameRequested || !effectsOn) return;
         frameRequested = true;
         requestAnimationFrame(function (now) {
             frameRequested = false;
@@ -1186,7 +1198,7 @@
     }
 
     function onPointerMove(event) {
-        if (event.pointerType === "touch" || hole.pinned) return;
+        if (!effectsOn || event.pointerType === "touch" || hole.pinned) return;
 
         hole.targetX = event.clientX;
         hole.targetY = event.clientY;
@@ -1202,6 +1214,7 @@
     }
 
     function onPointerLeave() {
+        if (!effectsOn) return;
         hole.summoned = false;
         requestFrame();
     }
@@ -1254,7 +1267,7 @@
         // one that merely clears a selection, or leaves it alone, still counts
         var text = selectedText();
         var selecting = text !== "" && text !== pressedWithText;
-        if (pressedOnTouch || selecting || event.button !== 0 || !isEmptySpace(event)) return;
+        if (!effectsOn || pressedOnTouch || selecting || event.button !== 0 || !isEmptySpace(event)) return;
 
         if (hole.pinned) {
             releaseHole(event.clientX, event.clientY);
@@ -1270,6 +1283,8 @@
     var SHOOTING_MAX_DELAY_MS = 10000;
 
     function spawnShootingStar() {
+        if (!effectsOn) return;
+
         var shootingStar = document.createElement("div");
         shootingStar.className = "shooting-star";
 
@@ -1320,6 +1335,11 @@
     var satellite = null;
 
     function spawnSatellite() {
+        if (!effectsOn) {
+            scheduleSatellite();
+            return;
+        }
+
         var el = document.createElement("div");
         el.className = "satellite";
 
@@ -1441,29 +1461,54 @@
         setTimeout(spawnSatellite, random(SATELLITE_MIN_GAP_MS, SATELLITE_MAX_GAP_MS));
     }
 
-    // a sky eaten on an earlier page stays that way, the hole waiting mid-screen
-    if (devoured) {
-        pinHole(window.scrollX + field.clientWidth / 2, window.scrollY + field.clientHeight / 2);
-    } else if (!reduceMotion) {
-        startIntro();
+    // the sky is only built, and set moving, the first time the effects come on
+    function startEffects() {
+        effectsStarted = true;
+
+        if (!reduceMotion) startIntro();
+
+        buildStars();
+
+        if (!reduceMotion) {
+            window.addEventListener("scroll", requestFrame, { passive: true });
+            window.addEventListener("pointermove", onPointerMove, { passive: true });
+            document.documentElement.addEventListener("pointerleave", onPointerLeave);
+            document.addEventListener("pointerdown", onPointerDown, { passive: true });
+            document.addEventListener("click", onClick);
+            scheduleShootingStar();
+            scheduleSatellite();
+        }
+
+        var resizeTimer;
+        window.addEventListener("resize", function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(buildStars, RESIZE_DEBOUNCE_MS);
+        });
     }
 
-    buildStars();
+    function setEffects(on) {
+        effectsOn = on;
+        field.classList.toggle("is-off", !on);
+        syncToggle();
+        if (!on) return;
 
-    if (!reduceMotion) {
-        window.addEventListener("scroll", requestFrame, { passive: true });
-        window.addEventListener("pointermove", onPointerMove, { passive: true });
-        document.documentElement.addEventListener("pointerleave", onPointerLeave);
-        document.addEventListener("pointerdown", onPointerDown, { passive: true });
-        document.addEventListener("click", onClick);
-        scheduleShootingStar();
-        scheduleSatellite();
-        requestTick();
+        if (!effectsStarted) startEffects();
+        if (!reduceMotion) requestFrame();
     }
 
-    var resizeTimer;
-    window.addEventListener("resize", function () {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(buildStars, RESIZE_DEBOUNCE_MS);
-    });
+    if (effectsToggle) {
+        effectsToggle.addEventListener("click", function (event) {
+            // a sky the hole has eaten is brought back by letting it all go
+            if (effectsOn && devoured) {
+                releaseHole(event.clientX, event.clientY);
+                requestFrame();
+                return;
+            }
+
+            setEffects(!effectsOn);
+            storeShowStars(effectsOn);
+        });
+    }
+
+    setEffects(readShowStars());
 })();
