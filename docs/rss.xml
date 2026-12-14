@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Tim White | Blog</title>
+    <title>Tim White</title>
     <link>https://notoriousbfg.com</link>
     <description>The personal blog of Tim White, Software Engineer from Somerset, UK.</description>
     <managingEditor> (Tim White)</managingEditor>
-    <pubDate>Mon, 14 Dec 2026 17:33:11 +0000</pubDate>
+    <pubDate>Mon, 14 Dec 2026 17:33:21 +0000</pubDate>
     <item>
       <title>My favourite books of 2026</title>
       <link>http://notoriousbfg.com/reading-2026</link>
