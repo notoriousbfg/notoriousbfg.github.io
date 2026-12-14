@@ -792,6 +792,55 @@ a:hover > .title {
     font-size: 18px;
 }
 
+/* decorated initial: the letter stays in the text, the SVG is painted over it */
+/* short paragraphs beside the initial: a gap of exactly one line keeps the
+   text on the line grid, so the next paragraph wraps tightly round the
+   initial too */
+.posthaven-post-body .initial-run {
+    margin-bottom: 1lh;
+}
+
+/* lists, quotes and the like start below the initial instead */
+.posthaven-post-body .initial-run + :not(p) {
+    clear: left;
+}
+
+.posthaven-post-body::after {
+    content: "";
+    display: block;
+    clear: left;
+}
+
+/* a short opening paragraph followed by a quote or list has nothing to wrap
+   round the initial, so on wide screens sit its text centred beside the
+   initial instead of leaving a hole underneath */
+@media screen and (min-width: 840px) {
+    .posthaven-post-body .has-initial.initial-run:has(+ :not(p)) {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .posthaven-post-body .has-initial.initial-run:has(+ :not(p)) .initial {
+        flex: none;
+        margin-top: 0;
+    }
+}
+
+.posthaven-post-body .initial {
+    float: left;
+    /* starts at the cap line of the first line and fills the rest of four
+       lines; margin + height must stay under 4lh or a fifth line gets pushed
+       aside */
+    width: 3.7lh;
+    height: 3.7lh;
+    margin: 0.20lh 0.55rem 0 0;
+    overflow: hidden;
+    color: transparent;
+    background: center / contain no-repeat;
+    user-select: none;
+}
+
 .posthaven-post-body h1,
 .posthaven-post-body h2,
 .posthaven-post-body h3,

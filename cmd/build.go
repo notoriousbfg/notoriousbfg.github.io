@@ -283,7 +283,7 @@ func RenderPost(post *Post, site *Site, imageMap map[string]string) error {
 	if err != nil {
 		return err
 	}
-	post.Content = cleanHTML
+	post.Content = addInitial(post, cleanHTML)
 	post.ContentPreview = renderPreview(doc, htmlFlags)
 
 	content, err := RenderTemplate("./templates/post.html", PageData{
@@ -553,6 +553,80 @@ var headingAnchorRes = func() [6]*regexp.Regexp {
 	}
 	return res
 }()
+
+var (
+	// the opening letter of the first paragraph of text, which may come after
+	// any number of leading images
+	openingLetter = regexp.MustCompile(`(?s)^((?:\s*<p><img[^>]*></p>|\s*<figure>.*?</figure>)*)\s*<p>([A-Za-z])`)
+	nextParagraph = regexp.MustCompile(`(?s)^(\s*<p)>(.*?)</p>`)
+	htmlTag       = regexp.MustCompile(`<[^>]*>`)
+	htmlEntity    = regexp.MustCompile(`&[a-zA-Z0-9#]+;`)
+)
+
+// roughly the amount of text that fits beside an initial at the widest
+// layout. Paragraphs that end before this much text has gone by are marked
+// "initial-run" so the CSS can keep the following text wrapping neatly
+// around the initial.
+const initialRunLength = 360
+
+// addInitial gives a post a decorated initial on its first paragraph of text.
+// The initials live in docs/img/initials, one per letter, and are drawn by
+// the initial-letter tool (see the README). The opening letter stays in the
+// text, so it still reads and copies normally, and the SVG is painted over it.
+func addInitial(post *Post, content string) string {
+	m := openingLetter.FindStringSubmatchIndex(content)
+	if m == nil {
+		return content
+	}
+	letter := content[m[4]:m[5]]
+	upper := strings.ToUpper(letter)
+	if _, err := os.Stat(fmt.Sprintf("../docs/img/initials/%s.svg", upper)); err != nil {
+		fmt.Printf("warning: no initial %s in docs/img/initials for '%s'\n", upper, post.Config.Title)
+		return content
+	}
+
+	var out strings.Builder
+	out.WriteString(content[:m[3]]) // leading images
+	rest := content[m[3]:]
+	seen := 0
+	for i := 0; ; i++ {
+		p := nextParagraph.FindStringSubmatchIndex(rest)
+		if p == nil || strings.Contains(rest[p[4]:p[5]], "<img") {
+			break
+		}
+		text := htmlEntity.ReplaceAllString(htmlTag.ReplaceAllString(rest[p[4]:p[5]], ""), "x")
+		seen += len([]rune(text))
+
+		var classes []string
+		if i == 0 {
+			classes = append(classes, "has-initial")
+		}
+		if seen < initialRunLength {
+			classes = append(classes, "initial-run")
+		}
+		out.WriteString(rest[p[2]:p[3]])
+		if len(classes) > 0 {
+			fmt.Fprintf(&out, ` class="%s"`, strings.Join(classes, " "))
+		}
+		out.WriteString(">")
+		inner := rest[p[4]:p[5]]
+		if i == 0 {
+			fmt.Fprintf(&out, `<span class="initial" style="background-image: url(/img/initials/%s.svg)">%s</span>`, upper, letter)
+			// the rest of the paragraph is wrapped so the CSS can centre it
+			// beside the initial when nothing else can wrap there
+			inner = `<span class="initial-text">` + inner[len(letter):] + `</span>`
+		}
+		out.WriteString(inner)
+		out.WriteString("</p>")
+		rest = rest[p[1]:]
+
+		if seen >= initialRunLength {
+			break
+		}
+	}
+	out.WriteString(rest)
+	return out.String()
+}
 
 func addHeadingAnchors(html string) string {
 	for level := 1; level <= 6; level++ {
