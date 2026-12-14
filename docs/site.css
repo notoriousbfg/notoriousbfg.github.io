@@ -340,7 +340,6 @@ template {
 :root {
     --font-title: "Literata", serif;
     --font-body: "Goudy Bookletter 1911", serif;
-    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --font-weight-title: 300;
     --font-weight-body: 400;
 
@@ -530,7 +529,7 @@ a:hover > .title {
 .home-post-date,
 .home-section-link,
 .home-footer .version {
-    font-family: var(--font-mono);
+    font-family: var(--font-title);
     font-size: 0.8125rem;
 }
 
@@ -540,9 +539,18 @@ a:hover > .title {
 }
 
 .posthaven-post-body .home-epigraph {
-    margin: 0 0 1.5rem 15px;
-    font-style: italic;
+    margin: 0 0 1.5rem 0;
     color: var(--color-text-muted);
+}
+
+/* bar sits flush with the left edge of the text column, quote and caption share one indent */
+.posthaven-post-body .home-epigraph blockquote {
+    margin: 0 0 0 15px;
+    font-style: italic;
+}
+
+.posthaven-post-body .home-epigraph figcaption {
+    margin: 0.5rem 0 0 15px;
 }
 
 .home-posts {
@@ -635,7 +643,7 @@ a:hover > .title {
 
 .home-tile-kind,
 .home-tile-cta {
-    font-family: var(--font-mono);
+    font-family: var(--font-title);
     font-size: 0.8125rem;
 }
 
@@ -889,6 +897,22 @@ a:hover > .title {
 
 .posthaven-post-body img {
     max-width: 100%;
+}
+
+.posthaven-post-body figure {
+    margin: 1.5rem 0;
+}
+
+.posthaven-post-body figure img {
+    display: block;
+    width: 100%;
+}
+
+.posthaven-post-body figcaption {
+    margin-top: 0.5rem;
+    font-family: var(--font-title);
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
 }
 
 .posthaven-comment-form label {
@@ -1271,7 +1295,7 @@ a:hover > .title {
     border: 0;
     background: none;
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
+    font-family: var(--font-title);
     font-size: 0.75rem;
     line-height: 1;
     cursor: pointer;

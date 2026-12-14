@@ -273,7 +273,7 @@ func RenderPost(post *Post, site *Site, imageMap map[string]string) error {
 	htmlFlags := html.CommonFlags | html.HrefTargetBlank
 	extensions := parser.Footnotes | parser.AutoHeadingIDs
 	parser := parser.NewWithExtensions(extensions)
-	opts := html.RendererOptions{Flags: htmlFlags}
+	opts := html.RendererOptions{Flags: htmlFlags, RenderNodeHook: figureHook}
 	renderer := html.NewRenderer(opts)
 
 	doc := markdown.Parse(contents, parser)
@@ -629,6 +629,51 @@ func hasText(para *ast.Paragraph) bool {
 		return ast.GoToNext
 	})
 	return found
+}
+
+// an image with a title that sits alone in its paragraph, e.g. ![alt](./1.jpg "A caption"),
+// is rendered as a <figure> with the title as its <figcaption>
+func figureHook(w io.Writer, node ast.Node, entering bool) (ast.WalkStatus, bool) {
+	para, ok := node.(*ast.Paragraph)
+	if !ok {
+		return ast.GoToNext, false
+	}
+	img := captionedImage(para)
+	if img == nil {
+		return ast.GoToNext, false
+	}
+	if entering {
+		io.WriteString(w, "<figure>")
+	} else {
+		io.WriteString(w, "<figcaption>")
+		html.EscapeHTML(w, img.Title)
+		io.WriteString(w, "</figcaption></figure>\n\n")
+	}
+	// the image itself is still rendered by the default renderer
+	return ast.GoToNext, true
+}
+
+func captionedImage(para *ast.Paragraph) *ast.Image {
+	var img *ast.Image
+	for _, child := range para.GetChildren() {
+		switch child := child.(type) {
+		case *ast.Image:
+			if img != nil {
+				return nil
+			}
+			img = child
+		case *ast.Text:
+			if len(bytes.TrimSpace(child.Literal)) > 0 {
+				return nil
+			}
+		default:
+			return nil
+		}
+	}
+	if img == nil || len(img.Title) == 0 {
+		return nil
+	}
+	return img
 }
 
 func replaceImagePaths(html string, imageMap map[string]string) (string, error) {

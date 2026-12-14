@@ -4,15 +4,15 @@ Of the books that I read this year, my favourites were John le Carre's "A Legacy
 
 I read many of le Carre's books last year, including the Karla trilogy ("Tinker Tailor Soldier Spy", "The Honourable Schoolboy" and "Smiley's People") and then attended an exhibition with Jenny (my partner) and her Grandad at the Bodleian in Oxford in March. This year we also watched the wonderful BBC adaptation of "Smiley's People" with Alec Guiness, which I highly recommend to all. "A Legacy of Spies" exposes much of the backstory to le Carre's "breakout" novel "The Spy Who Came in from the Cold" and includes many of the characters from his novels we came to know and love like Smiley, Peter Guillam and Alec Leamas. It's an incredibly exciting but tense Cold War spy thriller, from one of my favourite quintessential authors.
 
-![Alec Guinness as George Smiley in "Smiley's People"](./1.jpg)
+![Alec Guinness as George Smiley in "Smiley's People"](./1.jpg "Alec Guinness as George Smiley in “Smiley’s People”")
 
 "The Pledge" was a novel I chose in Daunt Books (the famous bookstore in Marylebone), while holidaying in London in early September. I really liked the curation of books on display there, finding several books that I went on to especially enjoy. "The Pledge", at only 176 pages, was one of them. Dürrenmatt, a Swiss author well-known for his crime novels, was supposedly motivated to write this novel out of dissatisfaction with the conventional ending of one of his film scripts. I found the story so gripping that I struggled to put it down, staying awake until the early hours on my second reading to find out what happened. The style of writing reminded me of that of Donna Tartt, where every word and sentence serves a clear purpose and where an impression of a place or person can be gained by just a few details. I say this kind of writing feels "dense", but that's not to say it was dry or taxing.
 
-![Daunt Books in Marylebone, London](./2.jpg)
+![Daunt Books in Marylebone, London](./2.jpg "Daunt Books in Marylebone, London")
 
 Cameron Crowe's "The Uncool", which unlike my other mentions was published this year, was a pleasant surprise for me. It describes his experiences working as a journalist covering some of the biggest names in music in the 70s, including Gregg Allman and the Allman Brothers Band, Kris Kristofferson, Gram Parsons and Emmylou Harris, Lynyrd Skynyrd and many others. But mostly importantly, he was only fifteen at the time, which would probably be completely bewildering to anyone of my generation. A fictionalisation of Crowe's story was immortalised in the 2000 film, "Almost Famous", which went on to become a Broadway musical. In "The Uncool" I was particularly touched by Crowe's affection and gratitude towards his mother, played by Frances McDormand in the film.
 
-![Frances McDormand in "Almost Famous"](./3.jpg)
+![Frances McDormand in "Almost Famous"](./3.jpg "Frances McDormand in “Almost Famous”")
 
 Two other notable mentions for this year were "Contrapposto" by Dave Eggers and "Room to Dream", by David Lynch and Kristine McKenna (a semi-autobiography).
 
