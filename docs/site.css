@@ -340,6 +340,7 @@ template {
 :root {
     --font-title: "Bricolage Grotesque", serif;
     --font-body: "Fraunces", serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --font-weight-title: 300;
     --font-weight-body: 300;
 
@@ -487,6 +488,205 @@ a:hover > .title {
 .home-link {
     margin: 0 0 1.25rem 0;
     display: inline-block;
+}
+
+.home-intro {
+    margin-top: 2.5rem;
+}
+
+.home-id {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.home-avatar {
+    position: relative;
+    flex: 0 0 76px;
+    height: 76px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-subtle);
+}
+
+/* zooms the full-length photo in on head and shoulders */
+.home-avatar img {
+    position: absolute;
+    width: 278%;
+    max-width: none;
+    left: -97%;
+    top: -133%;
+}
+
+.home-name {
+    margin: 0;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 400;
+}
+
+.home-tagline,
+.home-post-date,
+.home-section-link,
+.home-footer .version {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+}
+
+.home-tagline {
+    margin: 0.25rem 0 0 0;
+    color: var(--color-text-muted);
+}
+
+.posthaven-post-body .home-epigraph {
+    margin: 0 0 1.5rem 15px;
+    font-style: italic;
+    color: var(--color-text-muted);
+}
+
+.home-posts {
+    margin-top: 3rem;
+}
+
+.home-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.home-section-label {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-title);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.home-post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.home-post-row {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: baseline;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-decoration: none;
+}
+
+.home-post-date {
+    color: var(--color-text-muted);
+}
+
+.home-post-title {
+    font-family: var(--font-title);
+    font-size: 1.125rem;
+    line-height: 1.625rem;
+    color: var(--color-text-strong);
+    transition: color 0.25s ease-in-out;
+}
+
+.home-post-row:hover .home-post-title {
+    color: var(--color-accent);
+}
+
+.home-projects {
+    margin-top: 3rem;
+}
+
+.home-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.home-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.25s ease-in-out;
+}
+
+.home-tile:hover {
+    border-color: var(--color-accent);
+}
+
+.home-tile-icon {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1rem;
+    border-radius: 13px;
+}
+
+.home-tile-kind,
+.home-tile-cta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+}
+
+.home-tile-kind {
+    color: var(--color-text-muted);
+}
+
+.home-tile-title {
+    margin: 0.5rem 0 0.25rem 0;
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    color: var(--color-text-strong);
+}
+
+.home-tile-description {
+    margin-bottom: 1rem;
+    color: var(--color-text);
+}
+
+.home-tile-cta {
+    margin-top: auto;
+    color: var(--color-text-strong);
+    transition: color 0.25s ease-in-out;
+}
+
+.home-tile:hover .home-tile-cta {
+    color: var(--color-accent);
+}
+
+@media screen and (max-width: 640px) {
+    .home-tiles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.home-badge img {
+    display: block;
+}
+
+.home-projects + .home-footer {
+    align-items: center;
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+}
+
+@media screen and (max-width: 480px) {
+    .home-post-row {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.125rem;
+    }
 }
 
 .home-footer {

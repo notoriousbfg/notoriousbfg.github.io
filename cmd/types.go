@@ -47,8 +47,8 @@ func (s Site) PublishedPosts(categories []string) []Post {
 func (s Site) LatestBlogPosts() []Post {
 	posts := s.PublishedBlogPosts()
 	var sliceLength int
-	if len(posts) >= 5 {
-		sliceLength = 5
+	if len(posts) >= 8 {
+		sliceLength = 8
 	} else {
 		sliceLength = len(posts)
 	}
@@ -155,6 +155,10 @@ type PostConfig struct {
 
 func (pc PostConfig) FormattedDate() string {
 	return carbon.Time2Carbon(pc.Published).Format("jS F, Y")
+}
+
+func (pc PostConfig) ISODate() string {
+	return pc.Published.Format("2006-01-02")
 }
 
 func (pc *PostConfig) UnmarshalJSON(data []byte) error {

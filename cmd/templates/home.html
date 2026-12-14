@@ -1,26 +1,75 @@
 {{ define "main" }}
-<section>
-    {{ range .Site.LatestBlogPosts }}
-        <article class="post is-current home-post">
-            <header class="post-header">
-                <a href="/{{ .Config.Slug }}">
-                    <h1 class="title post-title">{{ .Config.Title }}</h1>
+<section class="home-intro">
+    <header class="home-id">
+        <div class="home-avatar">
+            <img src="/me.jpg" alt="Tim White">
+        </div>
+        <div>
+            <h1 class="title home-name">Tim White</h1>
+            <p class="home-tagline">software engineer &middot; somerset, uk</p>
+        </div>
+    </header>
+    <div class="posthaven-post-body">
+        <blockquote class="home-epigraph">
+            Gonna blast, squeeze first, ask questions last<br>
+            That's how most of these so-called gangsters pass
+        </blockquote>
+        <p>Hi there! My name's Tim. You've somehow come across my blog, probably because you searched for me (naughty) or because you found one of my essays on Hacker News.</p>
+        <p>I write about lots of different things I'm interested in, to gather my thoughts, to update friends and family on what I'm up to and to share ideas that I think others will find useful. Some of my favourite posts include: <a href="/building-software-sharing-knowledge/">"Building Software, Sharing Knowledge"</a>, <a href="/code-and-context/">"Code and Context"</a> and <a href="/some-quality-biases/">"Some Quality Biases"</a>.</p>
+        <p>
+            <a href="/feed/">timstagram</a> is where I share some of my life outtakes. When I'm not writing essays or code, I love to read{{if .Site.CurrentBook}} (I'm currently reading <a href="{{ .Site.CurrentBook.Link }}" target="_blank">{{ .Site.CurrentBook.Title }}</a>){{ end }}, cook, paint and play video games.
+        </p>
+        <p>The site itself is built with a handful of Go scripts and hosted on Github pages. You can find the source <a href="https://github.com/notoriousbfg/notoriousbfg.github.io" target="_blank">here</a>.</p>
+    </div>
+</section>
+<section class="home-posts">
+    <header class="home-section-header">
+        <h2 class="home-section-label">Recent essays</h2>
+        <a class="link-hover home-section-link" href="/essays">all {{ len .Site.PublishedBlogPosts }} &rarr;</a>
+    </header>
+    <ol class="home-post-list">
+        {{ range .Site.LatestBlogPosts }}
+            <li>
+                <a class="home-post-row" href="/{{ .Config.Slug }}">
+                    <time class="home-post-date" datetime="{{ .Config.ISODate }}">{{ .Config.ISODate }}</time>
+                    <span class="home-post-title">{{ .Config.Title }}</span>
                 </a>
-                <p>
-                    <span class="post-date">{{ .Config.FormattedDate }}</span>
-                </p>
-            </header>
-            <div class="body">
-                <div class="posthaven-post-body home-post-content">
-                    {{ .ContentPreview }}
-                    <a class="read-more" href="/{{ .Config.Slug }}">[read more]</a>
-                </div>
-            </div>
-        </article>
-    {{ end }}
+            </li>
+        {{ end }}
+    </ol>
+</section>
+<section class="home-projects">
+    <header class="home-section-header">
+        <h2 class="home-section-label">Things I've made</h2>
+    </header>
+    <div class="home-tiles">
+        <a class="home-tile" href="https://grasmere.app" target="_blank">
+            <img class="home-tile-icon" src="/img/projects/grasmere.png" alt="" width="56" height="56">
+            <span class="home-tile-kind">Mac app</span>
+            <span class="home-tile-title">Grasmere</span>
+            <span class="home-tile-description">A Markdown editor for writers and researchers, from an idea to a manuscript or thesis.</span>
+            <span class="home-tile-cta">grasmere.app &rarr;</span>
+        </a>
+        <a class="home-tile" href="http://holepunchapp.com" target="_blank">
+            <img class="home-tile-icon" src="/img/projects/hole-punch.png" alt="" width="56" height="56">
+            <span class="home-tile-kind">iOS game</span>
+            <span class="home-tile-title">Hole Punch</span>
+            <span class="home-tile-description">Punch black holes in space and sling a ship home round them.</span>
+            <span class="home-tile-cta">app store &rarr;</span>
+        </a>
+        <a class="home-tile" href="https://notoriousbfg.com/football-game-web/" target="_blank">
+            <img class="home-tile-icon" src="/img/projects/football.svg" alt="" width="56" height="56">
+            <span class="home-tile-kind">Browser game</span>
+            <span class="home-tile-title">Football</span>
+            <span class="home-tile-description">An arcade football game. Start a new club in League Two with a squad of unknowns.</span>
+            <span class="home-tile-cta">play &rarr;</span>
+        </a>
+    </div>
 </section>
 <div class="home-footer">
-    <a class="link-hover more-link" style="display: inline-block;" href="/essays">more</a>
+    <a class="home-badge" href="https://notbyai.fyi" target="_blank">
+        <img src="/human.png" alt="Written by a human being" width="131" height="42">
+    </a>
     <span class="version">version: {{ .Site.Version }}</span>
 </div>
 {{ end }}

@@ -102,18 +102,11 @@ func BuildSite(site *Site, nuke bool, buildDraftPosts bool) error {
 	}
 
 	var wg sync.WaitGroup
-	wg.Add(5)
+	wg.Add(4)
 
 	go func() {
 		defer wg.Done()
 		if err := BuildArchivePage(*site); err != nil {
-			buildErr = multierror.Append(buildErr, err)
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		if err := BuildAboutPage(*site); err != nil {
 			buildErr = multierror.Append(buildErr, err)
 		}
 	}()
@@ -220,6 +213,12 @@ func BuildPosts(site *Site, nuke bool, buildDraft bool) error {
 func BuildHomePage(site Site) error {
 	site.Config.CurrentPage = "home"
 
+	currentBook, err := GetCurrentHardcoverBook(context.Background())
+	if err != nil {
+		return err
+	}
+	site.CurrentBook = currentBook
+
 	return BuildFromTemplate("./templates/home.html", PageData{Site: site}, "../docs/index.html")
 }
 
@@ -234,18 +233,6 @@ func BuildArchivePage(site Site) error {
 	site.Config.CurrentPage = "essays"
 
 	return BuildFromTemplate("./templates/archive.html", PageData{Site: site}, "../docs/essays/index.html")
-}
-
-func BuildAboutPage(site Site) error {
-	site.Config.CurrentPage = "about"
-
-	currentBook, err := GetCurrentHardcoverBook(context.Background())
-	if err != nil {
-		return err
-	}
-	site.CurrentBook = currentBook
-
-	return BuildFromTemplate("./templates/about.html", PageData{Site: site}, "../docs/about/index.html")
 }
 
 func BuildBooksPage(site Site) error {
