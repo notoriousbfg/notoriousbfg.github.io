@@ -211,7 +211,7 @@ func BuildPosts(site *Site, nuke bool, buildDraft bool) error {
 }
 
 func BuildHomePage(site Site) error {
-	site.Config.CurrentPage = "home"
+	site.Config.CurrentPage = "Home"
 
 	currentBook, err := GetCurrentHardcoverBook(context.Background())
 	if err != nil {
@@ -224,19 +224,19 @@ func BuildHomePage(site Site) error {
 
 // github pages serves 404.html from the root of the site for any missing page
 func BuildNotFoundPage(site Site) error {
-	site.Config.CurrentPage = "not found"
+	site.Config.CurrentPage = "Not Found"
 
 	return BuildFromTemplate("./templates/404.html", PageData{Site: site}, "../docs/404.html")
 }
 
 func BuildArchivePage(site Site) error {
-	site.Config.CurrentPage = "essays"
+	site.Config.CurrentPage = "Essays"
 
 	return BuildFromTemplate("./templates/archive.html", PageData{Site: site}, "../docs/essays/index.html")
 }
 
 func BuildBooksPage(site Site) error {
-	site.Config.CurrentPage = "reading"
+	site.Config.CurrentPage = "Reading"
 
 	currentBooks, err := GetCurrentHardcoverBooks(context.Background())
 	if err != nil {
