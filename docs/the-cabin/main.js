@@ -657,7 +657,7 @@ function help(){
   document.body.classList.toggle('leaned',desk&&pc.close)
   if(phoneHeld){footer.innerHTML='<div class="keys"><kbd>E</kbd> Put the phone back</div>';return}
   if(photoHeld){footer.innerHTML='<div class="keys"><kbd>E</kbd> Put down photograph</div>';return}
-  footer.innerHTML=desk?`<div class="keys">${pc.close?'Mouse: Pip OS':'Click for mouse look'}</div><div class="keys" id="zoom"><kbd>Z</kbd> ${pc.close?'Lean back':'Lean in'}</div><div class="keys" id="stand"><kbd>X</kbd> Stand up</div>`:walkHelp
+  footer.innerHTML=desk?`<div class="keys">${pc.close?'Mouse: Pip OS':'Click for mouse look'}</div><div class="keys" id="zoom"><kbd>E</kbd> ${pc.close?'Lean back':'Lean in'}</div><div class="keys" id="stand"><kbd>X</kbd> Stand up</div>`:walkHelp
   if(desk){
     $('#zoom').onclick=computerShortcut
     $('#stand').onclick=stand
@@ -875,7 +875,6 @@ async function start(){
     if(desk){
       if(e.code==='KeyX')stand()
       else if(e.code==='KeyE')interact()
-      else if(e.code==='KeyZ')computerShortcut()
       else if(e.code==='Backspace'){if(interaction()?.id==='computer')pc.back()}
     }else if(e.code==='KeyE')interact()
     else keys.add(e.code)
