@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seismology Field Station 004, Cumbria</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{background:#10101a;color:#fff8ea;margin:0;font:14px "Clarendon","Superclarendon",Georgia,serif;user-select:none}
+canvas,.shade{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+.shade{pointer-events:none;background:linear-gradient(#08071499,transparent 23%,transparent 73%,#07050fc9)}
+header,nav,footer,button,.keys,section{display:flex;align-items:center}
+header{position:fixed;left:3vw;top:4vh;gap:15px;pointer-events:none;transition:opacity .45s}
+.inside header{opacity:0}
+h1{font:clamp(19px,2vw,32px) "Clarendon","Superclarendon",Georgia,serif;margin:0 0 6px}
+small{color:#f3cb95;font:11px "Clarendon","Superclarendon",Georgia,serif;letter-spacing:2px;text-transform:uppercase}
+nav{position:fixed;right:3vw;top:4vh;gap:10px}
+button{justify-content:center;background:#100e1a69;color:inherit;border:1px solid #fff4dc55;border-radius:50%;height:40px;width:40px;cursor:pointer}
+button:hover{background:#605463aa}
+svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+header svg{width:58px;color:#ffd199;stroke-width:1.55}
+footer{position:fixed;bottom:5vh;left:0;width:100%;justify-content:center;gap:30px;pointer-events:none;text-shadow:0 1px 4px black}
+.keys,section{gap:8px}
+kbd{font:12px "Clarendon","Superclarendon",Georgia,serif;border:1px solid #fff8;border-radius:5px;min-width:25px;padding:5px;text-align:center;background:#16142088}
+section{gap:4px}
+#action{position:fixed;bottom:15vh;left:50%;transform:translateX(-50%);width:auto;padding:0 18px;gap:10px;border-radius:7px;background:#14131cdf;height:48px}
+#dot{position:fixed;left:50%;top:50%;width:5px;height:5px;background:white;border-radius:100%;box-shadow:0 0 4px black;pointer-events:none}
+[hidden],.desk header,.desk .shade{display:none}.desk.leaned #dot{display:none}
+.desk footer{bottom:2vh}.desk .keys{pointer-events:auto;background:#10111bd9;padding:6px 12px;border-radius:6px;cursor:pointer}
+@media(max-width:660px){header svg{display:none}h1{max-width:55vw}footer{gap:10px;font-size:12px}small{letter-spacing:1px}.keys{gap:4px}kbd{min-width:17px;padding:3px}}
+#loupe{--diameter:min(88vw,74vh);position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:4vh;background:#07080be8;touch-action:none}
+#lens{width:var(--diameter);aspect-ratio:1;border-radius:50%;position:relative;overflow:hidden;background:linear-gradient(145deg,#b9bdb8,#fffdf6 35%,#d9e4e5);box-shadow:0 0 0 5px #101214,0 0 0 7px #656667,0 0 0 13px #18191a,0 0 0 15px #393939,0 10px 45px #000}
+#lens:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 49%,#14152126 61%,#111924d9 71%);box-shadow:inset 0 0 18px #000}
+#film{position:absolute;width:100%;height:76%;top:12%;background:#12100f}
+#film:before,#film:after{content:"";position:absolute;left:0;right:0;height:4%;top:5%;background:repeating-linear-gradient(90deg,#edf0e6 0 4%,transparent 4% 10%)}
+#film:after{top:91%}
+#aperture{position:absolute;width:81%;aspect-ratio:3/2;left:9.5%;top:50%;transform:translateY(-50%);overflow:hidden}
+#positive{position:absolute;inset:0;background:url('assets/positives.webp?v=5') 0 0/200% 200%}
+#frameNo{position:absolute;left:24%;bottom:9%;color:#ffaf48;font:calc(var(--diameter)*.025) monospace;letter-spacing:.1em}
+#loupe section{gap:12px;text-shadow:0 1px 3px black}
+#loupe button{background:#15161c}
+#loupe button:hover{background:#43444a}
+#loupe button:disabled{opacity:.38;cursor:default}
+#position{width:3em;text-align:center;font-variant-numeric:tabular-nums}
+#loupe #putLoupe{width:auto;border-radius:7px;gap:8px;padding:0 12px}
+#loupe section{flex-wrap:wrap;justify-content:center;max-width:96vw}
+#loupe[hidden],body:has(#loupe:not([hidden])) :is(#dot,#action,footer){display:none}
+body:has(#loupe:not([hidden])) nav{z-index:1}
+@media(max-height:560px){#loupe{--diameter:min(70vw,64vh);gap:6vh}}
+@media(max-width:560px){#loupe section{gap:6px}#loupe #putLoupe{padding:0 9px}#loupe kbd{display:none}}
+#note:not([hidden]){position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:3vh;background:#08061099;backdrop-filter:blur(4px);touch-action:none}
+body:has(#note:not([hidden])) :is(#dot,#action,footer,nav){display:none}
+#note figure{position:relative;margin:0;width:min(84vw,47vh);transform:rotate(-2deg);filter:drop-shadow(5px 12px 14px #0009);animation:lift .21s ease-out}
+@keyframes lift{from{transform:translateY(16vh) scale(.5) rotate(6deg);opacity:.1}}
+#note canvas{position:relative;display:block;width:100%;height:auto;cursor:default;background:#efeade}
+#preview{width:100%;vertical-align:middle}
+#note.report figure{width:min(93vw,58vh);transform:rotate(-.7deg)}
+#decoded{position:fixed;top:7%;left:50%;transform:translateX(-50%);font:20px monospace;letter-spacing:.23em;white-space:pre;text-shadow:0 2px 5px black;pointer-events:none}
+#note figure:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffde9a25,transparent 45%,#401e0822)}
+#note:not(.loose) figure{box-shadow:0 4px #cbc0a9,0 8px #ada28d,0 0 0 9px #753c2c,0 10px 0 9px #53271f}
+#note:not(.loose) figure:before{content:"";position:absolute;z-index:1;top:-4%;left:4%;width:92%;height:8%;background:repeating-linear-gradient(90deg,transparent 0 4%,#441d15 4% 4.4%,#b37862 4.4% 4.9%,#53241b 4.9% 5.7%,transparent 5.7% 10%);filter:drop-shadow(2px 3px 1px #0006);pointer-events:none}
+#note.loose canvas{clip-path:polygon(0 2%,13% 2.4%,27% 1.8%,35% 2.5%,53% 2%,72% 2.8%,87% 2%,100% 2.5%,100% 100%,0 100%)}
+#note.rubbing canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='52'%3E%3Cpath fill='%23eba72f' stroke='%23573216' d='M1 50L11 37 68 3 74 12 17 46Z'/%3E%3Cpath fill='%23edcc98' d='M1 50L11 37 17 46Z'/%3E%3Cpath fill='%23262022' d='M1 50L5 44 8 48Z'/%3E%3Cpath stroke='%23ffe295' stroke-width='3' d='M14 39L69 6'/%3E%3C/svg%3E") 1 50,crosshair}
+#note section{justify-content:center;flex-wrap:wrap;gap:12px;max-width:94vw;text-align:center;text-shadow:0 1px 3px #000}
+#note button{width:auto;padding:0 12px;gap:8px;border-radius:6px;background:#15161c}
+#note button:hover{background:#43444a}
+#fade{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
+#fade.on{opacity:1;pointer-events:auto}
+#ending{position:fixed;inset:0;z-index:9;display:grid;place-content:center;background:#000;color:#fff8ea;text-align:center}
+#ending[hidden]{display:none}
+#ending section{display:grid;justify-items:center;gap:24px}
+#ending p{margin:0;color:#7dffa8;font:20px monospace;letter-spacing:.23em}
+#ending button{width:auto;padding:0 16px;border-radius:6px}
+</style>
+<canvas aria-label="Walk around the field station"></canvas>
+<div class="shade"></div>
+<header>
+<svg viewBox="0 0 60 54"><path d="M1 27H9l3-4 3 9 4-15 3 21 4-35 4 48 4-40 3 27 4-19 3 13 3-8 3 3h9"/></svg>
+<div><h1>Seismology Field Station 004, Cumbria</h1><small>Lake District · November 1997</small></div>
+</header>
+<nav>
+<button id="audio" aria-label="Unmute audio" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</nav>
+<div id="dot"></div><button id="action" hidden></button>
+<footer>Loading the station…</footer>
+<div id="loupe" hidden role="dialog" tabindex="-1" aria-label="Inspect colour positives">
+  <div id="lens"><div id="film"><div id="aperture"><div id="positive" role="img"></div></div><span id="frameNo"></span></div></div>
+  <section>
+    <button id="previous" aria-label="Previous frame">←</button>
+    <span id="position" aria-live="polite"></span>
+    <button id="next" aria-label="Next frame">→</button>
+    <button id="magnify" aria-label="Magnification 1×">1×</button>
+    <button id="putLoupe"><kbd>E</kbd> Put down loupe</button>
+  </section>
+</div>
+<output id="decoded" hidden></output>
+<div id="note" hidden role="dialog" aria-modal="true" tabindex="-1" aria-label="Telephone note">
+  <figure><img id="preview" hidden alt=""><canvas id="paper" width="512" height="768" aria-label="Telephone notepad"></canvas></figure>
+  <section><span id="hint" aria-live="polite"></span>
+    <button id="takeNote"><kbd>E</kbd> Pin to corkboard</button>
+    <button id="closeNote"><kbd>Esc</kbd> <span>Put down</span></button>
+  </section>
+</div>
+<div id="fade"></div>
+<div id="ending" hidden role="dialog" aria-modal="true" aria-label="Transmission complete">
+  <section><p>MEET</p><button id="continue">Continue exploring</button></section>
+</div>
+<script type="module" src="main.js"></script>
+</html>

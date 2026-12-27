@@ -1,0 +1,35 @@
+[
+  {
+    "id": "employment",
+    "chapter": 1,
+    "sender": "Seismology at OST",
+    "email": "seismology@ost.gov.uk",
+    "from": "Seismology at OST <seismology@ost.gov.uk>",
+    "subject": "Your appointment",
+    "date": "21 Nov",
+    "fullDate": "Friday, Nov 21st, 1997",
+    "body": "Dear Mr Slocombe,\nPlease see your attached employment terms and contract, as agreed when we met with you in October. Should your circumstances change, and you are no longer able to satisfy the terms of this posting, please contact your immediate manager Richard Fellows.\nSincerely,\nThe Office of Science & Technology"
+  },
+  {
+    "id": "fellows",
+    "chapter": 1,
+    "sender": "Richard Fellows",
+    "email": "richfellows@ost.gov.uk",
+    "from": "Richard Fellows <richfellows@ost.gov.uk>",
+    "subject": "Checking in",
+    "date": "21 Nov",
+    "fullDate": "Friday, Nov 21st, 1997",
+    "body": "Hello Peter,\nI'm just checking in to see whether you've got everything you need for this immediate period. Thank you again for stepping in at such short notice to fill the post. We are glad to have you.\nA program on your computer, Audius, shows the streams of 6 live seismometers around the lake. It puts the old technology to shame! Try listening to each feed and familiarising yourself with your surroundings.\nPlease do come down to the Forward Operating Station (FOS) when you have a chance.\nRegards,\nRichard"
+  },
+  {
+    "id": "howe",
+    "chapter": 1,
+    "sender": "Abigail Howe",
+    "email": "abigahowe@ost.gov.uk",
+    "from": "Abigail Howe <abigahowe@ost.gov.uk>",
+    "subject": "Spring",
+    "date": "21 Nov",
+    "fullDate": "Friday, Nov 21st, 1997",
+    "body": "Hi Peter,\nI didn't know if I'd write this email to you. I know I didn't leave things in the best way when we last saw each other.\nThe years we spent together at Bristol were phenomenal and I'll remember them for the rest of my life. But I feel such uncertainty going into this next period. I'm just not sure what's best for me right now; what's best for us.\nPerhaps when things calm down we could see each other again, in Spring?\nYours, always,\nAbi"
+  }
+]
