@@ -45,36 +45,22 @@ float spot(vec2 p,vec2 center,float radius){
 void main(){
     vec3 dir=normalize(ray);
     float az=atan(dir.x,dir.y),el=asin(dir.z);
-    float x=az*.63662+.68;
-    float y=.478-el*1.02;
-    vec2 uv=vec2(x,clamp(y,.004,.997));
-    // Follow the painted shoreline in both halves of the mirrored panorama.
-    float shoreX=(1.-abs(mod(x,2.)-1.))*1600.;
-    float shore=(499.+6.*sin(shoreX/110.)+5.*sin(shoreX/47.))/900.;
-    float depth=max(0.,uv.y-shore);
-    float water=smoothstep(.005,.085,depth);
+    float x=fract(az/6.28318530718+.5);
+    float y=clamp(.5-el/3.14159265359,.004,.997);
+    vec2 uv=vec2(x,y);
     vec3 c=texture(landscape,uv).rgb;
-    if(depth>.005){
-        // Wind breaks up the reflection in long, shallow strokes. Compress
-        // them into the shore haze; individual crests disappear at that scale.
-        vec2 wind=vec2(shoreX*.014,log(1.+depth*12.)*46.);
-        float swell=vnoise(wind+vec2(time*.19,-time*.24))-.5;
-        float chop=vnoise(wind*2.3+vec2(-time*.27,time*.16))-.5;
-        vec2 slope=vec2(swell*.008,(swell+.4*chop)*.018)*water;
-        vec2 reflection=vec2(uv.x,shore-depth*.65)+slope;
-        vec3 fells=texture(landscape,reflection).rgb;
-        c=mix(c,fells*vec3(.66,.71,.79),water*.32);
-        c+=water*(swell+.45*chop)*vec3(.024,.030,.040);
-    }
-    c=mix(c,vec3(.06,.082,.17),smoothstep(.0,.66,-y));
-    c=mix(c,vec3(.09,.14,.23),smoothstep(.92,1.5,y));
-    // Slow rain-cloud canopy drifting over the valley.
+    // Stylised grade restored from the live sky shader, expressed by elevation
+    // for the full-360 mapping: navy zenith/nadir, drifting cloud canopy,
+    // broad purple mid-tones and a mist band at the horizon.
+    c=mix(c,vec3(.06,.082,.17),smoothstep(.47,1.12,el));
+    c=mix(c,vec3(.09,.14,.23),smoothstep(.43,1.0,-el));
     float cl=clouds(vec2(az*1.7+time*.012,el*3.6+time*.004));
     c*=mix(.80,1.03,cl);
-    c=mix(c,vec3(.21,.23,.36),.22*smoothstep(.26,.78,y)*(.35+.65*cl));
-    c=mix(c,vec3(.26,.29,.42),.08*smoothstep(.26,.0,y));
-    // Only the distant tower's fog-softened red lights are visible in the right-hand mountain.
-    // At the reference standing view (yaw .15), the column aligns with the reticle.
+    c=mix(c,vec3(.21,.23,.36),.22*(1.-smoothstep(-.296,.214,el))*(.35+.65*cl));
+    c=mix(c,vec3(.26,.29,.42),.08*smoothstep(.214,.47,el));
+    c=mix(c,vec3(.30,.29,.44),.28*(1.-smoothstep(0.,.06,abs(el-.005))));
+    // Distant tower's fog-softened red lights in the right-hand mountain
+    // (azimuth .15); green reply light at azimuth -.42.
     vec2 towerP=vec2(az-.15,el);
     c+=vec3(1.,.018,.008)*spot(towerP,vec2(0.,.120),.006)*.62;
     c+=vec3(1.,.018,.008)*spot(towerP,vec2(0.,.070),.006)*.52;
@@ -83,7 +69,7 @@ void main(){
     if(flash>=0.)beacon=flash;
     c+=vec3(1.,.028,.012)*spot(towerP,vec2(0.,.170),.008)*beacon*1.15;
     vec2 replyP=vec2(az+.42,el);
-    c+=vec3(.08,1.,.32)*spot(replyP,vec2(0.,.115),.009)*max(0.,replyFlash)*1.35;
+    c+=vec3(.08,1.,.32)*spot(replyP,vec2(0.,.075),.009)*max(0.,replyFlash)*1.35;
     // Rain beads and runnels sliding down the outside of the window panes.
     if(abs(eye.x)<3.45&&abs(eye.y)<2.45&&eye.z<4.75&&abs(dir.y)>.004){
         float wy=dir.y>0.?2.42:-2.42,tg=(wy-eye.y)/dir.y;
@@ -688,10 +674,16 @@ export function program(gl,vs,fs){
     return p
 }
 export async function image(name){
-    const im=new Image()
-    im.src='assets/'+name
-    await im.decode()
-    return im
+    for(let attempt=0;attempt<3;attempt++){
+        const im=new Image(),separator=name.includes('?')?'&':'?'
+        im.src='assets/'+name+(attempt?separator+'retry='+Date.now()+'-'+attempt:'')
+        try{
+            await im.decode()
+            return im
+        }catch(error){
+            if(attempt===2)throw error
+        }
+    }
 }
 export function texture(gl,unit,im,wrap=gl.CLAMP_TO_EDGE){
     const t=gl.createTexture()
@@ -819,7 +811,7 @@ function starlingFlock(count=4096){
     return {positions,velocities,phases,update,count}
 }
 export async function world(gl,screen,note){
-    const [bundle,sky,papers,chart,slides,hikingSlides,phone,storyDesk1,storyDesk2,storyPostit]=await Promise.all([fetch('assets/station.bin?v=23').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),image('valley.webp'),image('paper.webp?v=14'),image('west-fells.webp?v=3'),image('positives.webp?v=5'),image('hiking-positives.webp'),image('phone.png'),image('story-desk1.webp'),image('story-desk2.webp'),image('story-postit.webp?v=2')])
+    const [bundle,sky,papers,chart,slides,hikingSlides,phone,storyDesk1,storyDesk2,storyPostit]=await Promise.all([fetch('assets/station.bin?v=23').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),image('valley.webp?v=2'),image('paper.webp?v=14'),image('west-fells.webp?v=3'),image('positives.webp?v=5'),image('hiking-positives.webp'),image('phone.png'),image('story-desk1.webp'),image('story-desk2.webp'),image('story-postit.webp?v=2')])
     const counts=new Uint32Array(bundle,0,6),bytes=new Uint8Array(bundle,24)
     if(counts.reduce((a,b)=>a+b)*16!==bytes.length)throw Error('Incomplete station mesh')
     const sizes=Object.fromEntries(['shell','garden','room','door','chair','monitor'].map((name,i)=>[name,counts[i]]))
@@ -850,9 +842,9 @@ export async function world(gl,screen,note){
         }
     }
     const back=program(gl,skyVS,skyFS),model=program(gl,worldVS,worldFS),wet=program(gl,rainVS,rainFS),birdProgram=program(gl,birdVS,birdFS),post=program(gl,postVS,postFS)
-    const darkSky=await image('valley-dark.webp')
+    const darkSky=await image('valley-dark.webp?v=2')
     let dark=note.dark
-    const refreshSky=texture(gl,0,dark?darkSky:sky,gl.MIRRORED_REPEAT)
+    const refreshSky=texture(gl,0,dark?darkSky:sky,gl.REPEAT)
     texture(gl,1,papers)
     const refresh=texture(gl,2,screen)
     const noise=document.createElement('canvas');noise.width=noise.height=256
