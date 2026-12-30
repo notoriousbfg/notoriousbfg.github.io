@@ -65,6 +65,18 @@ body:has(#note:not([hidden])) :is(#dot,#action,footer,nav){display:none}
 #note section{justify-content:center;flex-wrap:wrap;gap:12px;max-width:94vw;text-align:center;text-shadow:0 1px 3px #000}
 #note button{width:auto;padding:0 12px;gap:8px;border-radius:6px;background:#15161c}
 #note button:hover{background:#43444a}
+#welcome{position:fixed;inset:0;z-index:7;padding:24px;background:#08071bd9;backdrop-filter:blur(5px);text-align:center}
+#welcome:not([hidden]){display:grid;place-content:center}
+#welcome[hidden]{display:none}
+#welcome section{display:grid;justify-items:center;gap:18px;max-width:440px;padding:32px;border:1px solid #fff4dc2b;border-radius:10px;background:#10101ae8;box-shadow:0 16px 60px #0008}
+#welcome h2{margin:0;font:clamp(24px,4vw,36px) "Clarendon","Superclarendon",Georgia,serif}
+#welcome p{margin:0;line-height:1.6;color:#e8e0d2}
+#welcome .welcome-start{display:grid;gap:10px;text-align:left}
+#welcome .welcome-start div{display:flex;align-items:center;gap:12px}
+#welcome .welcome-controls{font-size:12px;color:#b9b0c2}
+#welcome button{width:auto;height:44px;padding:0 24px;border-radius:6px;background:#f3cb95;color:#17131c;border-color:#f3cb95;font-weight:bold}
+#welcome button:hover{background:#ffdc9f}
+body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action){display:none}
 #fade{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
 #fade.on{opacity:1;pointer-events:auto}
 #ending{position:fixed;inset:0;z-index:9;display:grid;place-content:center;background:#000;color:#fff8ea;text-align:center}
@@ -83,6 +95,19 @@ body:has(#note:not([hidden])) :is(#dot,#action,footer,nav){display:none}
 <button id="audio" aria-label="Unmute audio" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9l6 6m0-6-6 6"/></svg></button>
 <button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 </nav>
+<div id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <section>
+    <small>Lake District · November 1997</small>
+    <h2 id="welcome-title">The Cabin</h2>
+    <p id="welcome-intro">Your story starts at the computer. Read your emails and use the programs, then explore the room.</p>
+    <div class="welcome-start">
+      <div><kbd>E</kbd><span>Lean in and use the computer</span></div>
+      <div><kbd>X</kbd><span>Stand up and explore the room</span></div>
+    </div>
+    <p class="welcome-controls">WASD to move · Click for mouse look · E to interact</p>
+    <button id="begin">Begin</button>
+  </section>
+</div>
 <div id="dot"></div><button id="action" hidden></button>
 <footer>Loading the station…</footer>
 <div id="loupe" hidden role="dialog" tabindex="-1" aria-label="Inspect colour positives">

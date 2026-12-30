@@ -2,8 +2,8 @@ import {world,ground} from './render.js'
 import {computer} from './computer.js'
 import {evidenceBoard} from './evidence.js'
 import {readGameState,updateGameState} from './state.js'
-const initialWorld=readGameState().world||{}
-const $=s=>document.querySelector(s),canvas=$('canvas'),footer=$('footer'),action=$('#action')
+const initialState=readGameState(),initialWorld=initialState.world||{},hasBegun=!!initialState.welcome?.begun
+const $=s=>document.querySelector(s),canvas=$('canvas'),footer=$('footer'),action=$('#action'),welcome=$('#welcome')
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
 const keys=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const camera={pos:[-.39,.17,1.59],yaw:0,pitch:-.04,fov:.535}
@@ -270,7 +270,7 @@ function releaseMouse(){
   if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()
 }
 function canMouseLook(){
-  return !endingPending&&!note.active&&!photoHeld&&loupe.hidden&&(!desk||!pc.close)
+  return welcome.hidden&&!endingPending&&!note.active&&!photoHeld&&loupe.hidden&&(!desk||!pc.close)
 }
 const walkHelp=`<div class="keys"><section><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></section> Move</div>
 <div class="keys"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Click for mouse look</div>
@@ -330,7 +330,7 @@ function readInscription(){
 function lightsOut(){return !topLight&&!deskLight&&!cabinetLight&&!pullLight&&!lightTable&&!safelights}
 function canTransmit(){return pc.chapter>=6&&lightsOut()&&note.morseReady&&!note.transmitted&&!note.lampAutomatic}
 function interaction(){
-  if(endingPending||!loupe.hidden||note.active)return null
+  if(!welcome.hidden||endingPending||!loupe.hidden||note.active)return null
   const view=viewpoint(),[x,y]=view.pos,candidates=[]
   const add=(id,label,point,radius,range,enabled=true)=>{
     if(!enabled)return
@@ -653,6 +653,47 @@ function interact(){
   dirty=true;persistWorld()
 }
 function computerShortcut(){if(interaction()?.id==='computer')zoom()}
+function resumeMessage(){
+  const chapter=pc.chapter,findings=initialState.evidence?.findings||{},telephone=initialState.evidence?.telephone||{}
+  if(note.complete)return 'The reply has been received. The station is yours to explore.'
+  if(chapter>=6){
+    if(note.transmitting)return 'The desk lamp is transmitting KIRKS HEAD. Watch the left-hand fells for an answer.'
+    if(note.transmitted||note.replying)return 'KIRKS HEAD has been sent. Watch the left-hand fells for the green reply.'
+    if(!note.morseReady)return 'Fieldbook → Morse Code may explain how the desk lamp can call across the lake.'
+    return 'With the cabin lights off, the desk lamp is ready to transmit KIRKS HEAD.'
+  }
+  if(chapter===5){
+    if(note.grahamAnnotated)return 'Graham’s annotation is ready. Pin his printout to the corkboard.'
+    if(note.grahamReady)return 'Graham’s printout is in the tray. Kirk Head on the survey chart may show where to annotate it.'
+    if(note.grahamPrintStatus==='Printing…')return 'Graham’s printout is on its way. The survey chart marks Kirk Head at grid 1106.'
+    return 'Graham Sampson’s “A distant boom” entry is waiting in Fieldbook.'
+  }
+  if(chapter===4){
+    if(initialState.computer?.mounted)return 'Samps is available on the computer. Graham’s Fieldbook and recordings may explain the boom.'
+    return 'The crossbeam and the outside wall may reveal more now that the decoded message is pinned.'
+  }
+  if(chapter===3){
+    if(findings.transcribed)return 'The decoded message is ready to pin to the corkboard.'
+    if(findings.lookup)return 'Watch the upper red lamp through the binoculars. Its Morse message is waiting to be transcribed.'
+    if(telephone.stage==='pinned')return 'Fieldbook → Morse Code may explain the upper red lamp. Binoculars will bring it closer.'
+    if(['written','revealed'].includes(telephone.stage))return 'The notepad may still hold an earlier message. Reveal it and pin what you find.'
+    return 'The wall phone is waiting. Check the line, then record the Pip OS time on the notepad.'
+  }
+  if(chapter===2){
+    if(findings.dark)return 'The village lights are out. OST document 342.A on Connect may explain what happens next.'
+    if(findings.report)return 'The report is pinned. Watch the village lights and check Connect for OST document 342.A.'
+    if(note.printStatus==='In output tray')return 'The blackout report is in the output tray. Annotate it and pin it to the corkboard.'
+    if(note.printStatus==='Printing…')return 'The blackout report is printing. Collect it from the output tray when it finishes.'
+    return 'Connect’s FOS Research Archive may explain the Audius warning. Its Files contain a blackout report.'
+  }
+  if(initialState.story?.audiusOpenedAt)return 'The Audius warning is due soon. Watch the computer, or explore the room while you wait.'
+  return 'Return to the computer. Your emails and the Audius seismometers are waiting.'
+}
+function begin(){
+  updateGameState('welcome',{begun:true})
+  welcome.hidden=true;keys.clear();drag=null;help();dirty=true
+}
+$('#begin').onclick=begin
 function help(){
   document.body.classList.toggle('leaned',desk&&pc.close)
   if(phoneHeld){footer.innerHTML='<div class="keys"><kbd>E</kbd> Put the phone back</div>';return}
@@ -686,7 +727,7 @@ function allowed(x,y){
     [2.64,3.5,-2.46,-.05],[2.86,3.5,-.02,1.30]].some(([l,r,b,t])=>x>l&&x<r&&y>b&&y<t)
 }
 function move(dt){
-  if(endingPending||photoHeld||phoneHeld)return
+  if(!welcome.hidden||endingPending||photoHeld||phoneHeld)return
   const key=k=>+keys.has(k)
   const u=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown'),v=key('KeyD')-key('KeyA')
   const turn=key('ArrowRight')-key('ArrowLeft')
@@ -704,7 +745,7 @@ function move(dt){
 let last=0,sit=linked?0:1,lean=0,lookYaw=0,lookPitch=0,lastDraw=0,lastInside=null,lastWorldSave=0
 let visionZoom=1
 function setVisionZoom(zoom,event){
-  if(endingPending||note.active)return
+  if(!welcome.hidden||endingPending||note.active)return
   if(!loupe.hidden){if(magnified!==(zoom===2))magnify(zoom===2,event);return}
   if(binocularView||visionZoom===zoom)return
   visionZoom=zoom
@@ -855,6 +896,7 @@ async function start(){
   window.onkeydown=e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return
     if(endingPending)return
+    if(!welcome.hidden)return
     if(note.active){
       if(e.code==='Space'){e.preventDefault();keys.add('Space')}
       return
@@ -898,7 +940,7 @@ async function start(){
     dirty=true
   }
   canvas.onpointerdown=e=>{
-    if(endingPending||e.button!==0)return
+    if(!welcome.hidden||endingPending||e.button!==0)return
     if(canMouseLook()&&canvas.requestPointerLock){
       if(document.pointerLockElement!==canvas){
         drag=null
@@ -961,6 +1003,14 @@ async function start(){
    addEventListener('pointerdown',playAmbient,{passive:true})
   addEventListener('keydown',playAmbient)
   tuneAmbient(true);playAmbient()
+  if(!linked&&!endingPending){
+    if(hasBegun){
+      $('#welcome-intro').textContent=resumeMessage()
+      $('#begin').textContent='Continue'
+    }
+    welcome.hidden=false
+    $('#begin').focus()
+  }
   requestAnimationFrame(frame)
 }
 start().catch(e=>{footer.textContent=e.message;console.error(e)})
