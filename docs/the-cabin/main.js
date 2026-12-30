@@ -10,7 +10,7 @@ const camera={pos:[-.39,.17,1.59],yaw:0,pitch:-.04,fov:.535}
 // Optional deep link: #x=..&y=..&z=..&yaw=..&pitch=.. for sharing a viewpoint.
 const view=new URLSearchParams(location.hash.slice(1)),linked=view.has('x')&&view.has('y')
 if(linked){camera.pos=[+view.get('x'),+view.get('y'),+(view.get('z')??1.59)];camera.yaw=+(view.get('yaw')??0);camera.pitch=+(view.get('pitch')??0)}
-let angle=0,open=false,desk=!linked,dirty=true,drag=null,scene,pc,muted=true,topLight=false,lightLevel=0
+let angle=0,open=false,desk=!linked,dirty=true,drag=null,scene,pc,muted=false,topLight=false,lightLevel=0
 let tapOn=false,tapLevel=0,waterLevel=0,washLevel=0,washed=false,draining=false,noticeTimer
 const COFFEE_COLD_SECONDS=10*60
 let coffeeLevel=1,machineCoffeeLevel=1,coffeeStreamLevel=0,refillTime=0,coffeePouredAt=Date.now()
