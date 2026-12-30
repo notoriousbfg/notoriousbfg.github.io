@@ -36,14 +36,16 @@ export function readGameState(){
   return {version:VERSION,world:{},computer:{}}
 }
 
-export const AUDIUS_DELAY=3*60*1000
+export const AUDIUS_DELAY=2*60*1000
 
 // Older saves have no story block. The deadline survives closing the tab.
+// Legacy Audius timestamps remain valid start times for existing saves.
 export function restoreStory(saved={},now=Date.now()){
-  const audiusOpenedAt=Number.isFinite(saved?.audiusOpenedAt)?saved.audiusOpenedAt:null
+  const startedAt=Number.isFinite(saved?.startedAt)?saved.startedAt:
+    Number.isFinite(saved?.audiusOpenedAt)?saved.audiusOpenedAt:null
   const chapter=Number.isInteger(saved?.chapter)&&saved.chapter>0?saved.chapter:1
-  const due=audiusOpenedAt!==null&&now>=audiusOpenedAt+AUDIUS_DELAY
-  return {...saved,chapter:due?Math.max(2,chapter):chapter,audiusOpenedAt}
+  const due=startedAt!==null&&now>=startedAt+AUDIUS_DELAY
+  return {...saved,chapter:due?Math.max(2,chapter):chapter,startedAt}
 }
 
 export function updateGameState(namespace,values,story){

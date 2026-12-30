@@ -1,5 +1,5 @@
 import {image} from './render.js'
-import {readGameState,updateGameState,restoreStory,AUDIUS_DELAY} from './state.js'
+import {readGameState,updateGameState,restoreStory,AUDIUS_DELAY} from './state.js?v=2'
 export async function computer(refresh,warn,evidence,lineLost){
   const saved=readGameState(),savedComputer=saved.computer||{}
   let story=restoreStory(saved.story),outageTimer
@@ -80,8 +80,8 @@ export async function computer(refresh,warn,evidence,lineLost){
   function persistComputer(){if(computerReady)updateGameState('computer',computerState(),story)}
   function checkOutage(){
     clearTimeout(outageTimer)
-    if(offline()||story.audiusOpenedAt===null)return
-    const remaining=story.audiusOpenedAt+AUDIUS_DELAY-Date.now()
+    if(offline()||story.startedAt===null)return
+    const remaining=story.startedAt+AUDIUS_DELAY-Date.now()
     if(remaining>0){
       outageTimer=setTimeout(checkOutage,remaining)
       return
@@ -148,10 +148,6 @@ export async function computer(refresh,warn,evidence,lineLost){
     clearTimeout(timer);modem.pause();stopRecording()
     page=name;mailHover=-1
     if(name==='samps-04-boom'&&story.chapter===4){story.chapter=5;mailMessages=inbox()}
-    if((name==='audius'||name==='audius-node')&&!offline()&&story.audiusOpenedAt===null){
-      story.audiusOpenedAt=Date.now()
-      checkOutage()
-    }
     if(page==='home'&&mounted)ctx.drawImage(pages.mounted,0,0)
     else if(page==='mail')drawMail()
     else if(books.includes(page))drawFiles(entries().slice(bookOffset,bookOffset+5))
@@ -624,6 +620,10 @@ export async function computer(refresh,warn,evidence,lineLost){
     get time(){
       const minute=clockMinute()%1440
       return [Math.floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':')
+    },
+    startWarning(){
+      if(story.startedAt===null){story.startedAt=Date.now();persistComputer()}
+      checkOutage()
     },
     start(){
       restoreComputer()

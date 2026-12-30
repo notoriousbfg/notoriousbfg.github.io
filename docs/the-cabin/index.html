@@ -45,12 +45,12 @@ section{gap:4px}
 #position{width:3em;text-align:center;font-variant-numeric:tabular-nums}
 #loupe #putLoupe{width:auto;border-radius:7px;gap:8px;padding:0 12px}
 #loupe section{flex-wrap:wrap;justify-content:center;max-width:96vw}
-#loupe[hidden],body:has(#loupe:not([hidden])) :is(#dot,#action,footer){display:none}
+#loupe[hidden],body:has(#loupe:not([hidden])) :is(#dot,#action,footer,#hintButton,#hintPanel){display:none}
 body:has(#loupe:not([hidden])) nav{z-index:1}
 @media(max-height:560px){#loupe{--diameter:min(70vw,64vh);gap:6vh}}
 @media(max-width:560px){#loupe section{gap:6px}#loupe #putLoupe{padding:0 9px}#loupe kbd{display:none}}
 #note:not([hidden]){position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:3vh;background:#08061099;backdrop-filter:blur(4px);touch-action:none}
-body:has(#note:not([hidden])) :is(#dot,#action,footer,nav){display:none}
+body:has(#note:not([hidden])) :is(#dot,#action,footer,nav,#hintButton,#hintPanel){display:none}
 #note figure{position:relative;margin:0;width:min(84vw,47vh);transform:rotate(-2deg);filter:drop-shadow(5px 12px 14px #0009);animation:lift .21s ease-out}
 @keyframes lift{from{transform:translateY(16vh) scale(.5) rotate(6deg);opacity:.1}}
 #note canvas{position:relative;display:block;width:100%;height:auto;cursor:default;background:#efeade}
@@ -76,7 +76,7 @@ body:has(#note:not([hidden])) :is(#dot,#action,footer,nav){display:none}
 #welcome .welcome-controls{font-size:12px;color:#b9b0c2}
 #welcome button{width:auto;height:44px;padding:0 24px;border-radius:6px;background:#f3cb95;color:#17131c;border-color:#f3cb95;font-weight:bold}
 #welcome button:hover{background:#ffdc9f}
-body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action){display:none}
+body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action,#hintButton,#hintPanel){display:none}
 #fade{position:fixed;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s}
 #fade.on{opacity:1;pointer-events:auto}
 #ending{position:fixed;inset:0;z-index:9;display:grid;place-content:center;background:#000;color:#fff8ea;text-align:center}
@@ -84,6 +84,9 @@ body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action){display:non
 #ending section{display:grid;justify-items:center;gap:24px}
 #ending p{margin:0;color:#7dffa8;font:20px monospace;letter-spacing:.23em}
 #ending button{width:auto;padding:0 16px;border-radius:6px}
+#hintButton{position:fixed;right:3vw;bottom:5vh;z-index:6;width:44px;height:44px;background:#14131cdf;box-shadow:0 2px 12px #0008;font:24px "Clarendon","Superclarendon",Georgia,serif}
+#hintPanel{position:fixed;right:3vw;bottom:calc(5vh + 54px);z-index:6;width:min(360px,84vw);padding:14px 16px;border:1px solid #fff4dc55;border-radius:8px;background:#10101aee;box-shadow:0 8px 30px #0008;line-height:1.55;text-align:left;user-select:text}
+@media(max-width:660px){#hintButton{right:16px;bottom:16px}#hintPanel{right:16px;bottom:70px}}
 </style>
 <canvas aria-label="Walk around the field station"></canvas>
 <div class="shade"></div>
@@ -95,6 +98,8 @@ body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action){display:non
 <button id="audio" aria-label="Mute audio" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 </nav>
+<button id="hintButton" hidden aria-label="Show a clue" aria-expanded="false" aria-controls="hintPanel" title="Show a clue">?</button>
+<div id="hintPanel" hidden role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <section>
     <small>Lake District · November 1997</small>
@@ -132,5 +137,5 @@ body:has(#welcome:not([hidden])) :is(header,nav,footer,#dot,#action){display:non
 <div id="ending" hidden role="dialog" aria-modal="true" aria-label="Transmission complete">
   <section><p>MEET</p><button id="continue">Continue exploring</button></section>
 </div>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=3"></script>
 </html>

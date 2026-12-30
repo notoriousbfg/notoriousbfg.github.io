@@ -1,4 +1,4 @@
-import {readGameState,updateGameState} from './state.js'
+import {readGameState,updateGameState} from './state.js?v=2'
 import {image} from './render.js'
 
 const BLACKOUT_DELAY=2400
@@ -304,7 +304,7 @@ export async function evidenceBoard({open,close,rustle,play,notify,refresh}){
         return
       }
       if(!progress.dark||!pinned(1))return
-      const reading=watching&&progress.lookup&&!progress.signal
+      const reading=watching&&!progress.signal
       caption.hidden=!reading;caption.style.color='#fff8ea'
       let unit=performance.now()/190
       if(reading){

@@ -1,9 +1,10 @@
 import {world,ground} from './render.js'
-import {computer} from './computer.js'
-import {evidenceBoard} from './evidence.js'
-import {readGameState,updateGameState} from './state.js'
+import {computer} from './computer.js?v=2'
+import {evidenceBoard} from './evidence.js?v=3'
+import {readGameState,updateGameState} from './state.js?v=2'
 const initialState=readGameState(),initialWorld=initialState.world||{},hasBegun=!!initialState.welcome?.begun
 const $=s=>document.querySelector(s),canvas=$('canvas'),footer=$('footer'),action=$('#action'),welcome=$('#welcome')
+const hintButton=$('#hintButton'),hintPanel=$('#hintPanel')
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
 const keys=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const camera={pos:[-.39,.17,1.59],yaw:0,pitch:-.04,fov:.535}
@@ -12,7 +13,8 @@ const view=new URLSearchParams(location.hash.slice(1)),linked=view.has('x')&&vie
 if(linked){camera.pos=[+view.get('x'),+view.get('y'),+(view.get('z')??1.59)];camera.yaw=+(view.get('yaw')??0);camera.pitch=+(view.get('pitch')??0)}
 let angle=0,open=false,desk=!linked,dirty=true,drag=null,scene,pc,muted=false,topLight=false,lightLevel=0
 let tapOn=false,tapLevel=0,waterLevel=0,washLevel=0,washed=false,draining=false,noticeTimer
-const COFFEE_COLD_SECONDS=10*60
+const COFFEE_COLD_SECONDS=10*60,HINT_DELAY=60*1000
+let lastHintProgress='',lastHintCheck=0,lastProgressAt=Date.now()
 let coffeeLevel=1,machineCoffeeLevel=1,coffeeStreamLevel=0,refillTime=0,coffeePouredAt=Date.now()
 let custardCreams=1
 let deskLight=true,deskLightLevel=1,lightTable=true
@@ -654,7 +656,7 @@ function interact(){
 }
 function computerShortcut(){if(interaction()?.id==='computer')zoom()}
 function resumeMessage(){
-  const chapter=pc.chapter,findings=initialState.evidence?.findings||{},telephone=initialState.evidence?.telephone||{}
+  const saved=readGameState(),chapter=pc.chapter,findings=saved.evidence?.findings||{},telephone=saved.evidence?.telephone||{}
   if(note.complete)return 'The reply has been received. The station is yours to explore.'
   if(chapter>=6){
     if(note.transmitting)return 'The desk lamp is transmitting KIRKS HEAD. Watch the left-hand fells for an answer.'
@@ -669,13 +671,13 @@ function resumeMessage(){
     return 'Graham Sampson’s “A distant boom” entry is waiting in Fieldbook.'
   }
   if(chapter===4){
-    if(initialState.computer?.mounted)return 'Samps is available on the computer. Graham’s Fieldbook and recordings may explain the boom.'
+    if(pc.mounted)return 'Samps is available on the computer. Graham’s Fieldbook and recordings may explain the boom.'
     return 'The crossbeam and the outside wall may reveal more now that the decoded message is pinned.'
   }
   if(chapter===3){
     if(findings.transcribed)return 'The decoded message is ready to pin to the corkboard.'
     if(findings.lookup)return 'Watch the upper red lamp through the binoculars. Its Morse message is waiting to be transcribed.'
-    if(telephone.stage==='pinned')return 'Fieldbook → Morse Code may explain the upper red lamp. Binoculars will bring it closer.'
+    if(telephone.stage==='pinned')return 'Watch the upper red lamp through the binoculars. Its Morse message is already transmitting.'
     if(['written','revealed'].includes(telephone.stage))return 'The notepad may still hold an earlier message. Reveal it and pin what you find.'
     return 'The wall phone is waiting. Check the line, then record the Pip OS time on the notepad.'
   }
@@ -686,12 +688,42 @@ function resumeMessage(){
     if(note.printStatus==='Printing…')return 'The blackout report is printing. Collect it from the output tray when it finishes.'
     return 'Connect’s FOS Research Archive may explain the Audius warning. Its Files contain a blackout report.'
   }
-  if(initialState.story?.audiusOpenedAt)return 'The Audius warning is due soon. Watch the computer, or explore the room while you wait.'
+  if(saved.story?.startedAt)return 'The Audius warning is due soon. Watch the computer, or explore the room while you wait.'
   return 'Return to the computer. Your emails and the Audius seismometers are waiting.'
+}
+function hintProgress(){
+  const saved=readGameState(),world=saved.world||{},computer=saved.computer||{}
+  return JSON.stringify([resumeMessage(),saved.story,saved.evidence,pc.chapter,pc.mounted,computer.page,computer.mailRead,
+    world.wallStage,world.aloeLifted,world.keyCollected,world.drawerUnlocked,world.filmsPlaced,world.hikingPlaced,world.goldfinchMoved])
+}
+function clearHint(){
+  hintButton.hidden=true;hintPanel.hidden=true
+  hintButton.ariaExpanded='false';hintButton.ariaLabel='Show a clue';hintButton.title='Show a clue'
+}
+function resetHint(){
+  lastProgressAt=Date.now();clearHint()
+}
+function updateHint(t){
+  if(t-lastHintCheck<1000)return
+  lastHintCheck=t
+  const progress=hintProgress()
+  if(progress!==lastHintProgress){lastHintProgress=progress;resetHint()}
+  if(!welcome.hidden||endingPending||note.active||!loupe.hidden||document.hidden||note.complete){clearHint();return}
+  if(Date.now()-lastProgressAt<HINT_DELAY){clearHint();return}
+  hintButton.hidden=false
+}
+hintButton.onclick=()=>{
+  const open=hintPanel.hidden
+  hintPanel.textContent=resumeMessage()
+  hintPanel.hidden=!open
+  hintButton.ariaExpanded=String(open)
+  hintButton.ariaLabel=open?'Hide clue':'Show a clue';hintButton.title=hintButton.ariaLabel
 }
 function begin(){
   updateGameState('welcome',{begun:true})
+  pc.startWarning()
   welcome.hidden=true;keys.clear();drag=null;help();dirty=true
+  lastHintProgress=hintProgress();resetHint()
 }
 $('#begin').onclick=begin
 function help(){
@@ -798,6 +830,7 @@ function frame(t){
     lastAutoLamp=deskLight
   }else lastAutoLamp=null
   if(note.complete&&!pc.endingDismissed)showEnding()
+  updateHint(t)
   if(t-lastWorldSave>1000){persistWorld();lastWorldSave=t}
   if(note.active)note.tick(dt,keys.has('Space'))
   else if(!desk&&!sit&&loupe.hidden)move(dt)
@@ -1011,6 +1044,8 @@ async function start(){
     welcome.hidden=false
     $('#begin').focus()
   }
+  if(linked)pc.startWarning()
+  lastHintProgress=hintProgress();resetHint()
   requestAnimationFrame(frame)
 }
 start().catch(e=>{footer.textContent=e.message;console.error(e)})
